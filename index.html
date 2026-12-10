@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mainmark — Leads &amp; Jobs Tracker</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">M</span>
+    <div>
+      <h1>Mainmark <span>Leads &amp; Jobs</span></h1>
+      <p class="tagline">Teretek&reg; ground engineering &middot; New Zealand</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="exportBtn" class="btn btn-ghost" type="button">Export JSON</button>
+    <button id="importBtn" class="btn btn-ghost" type="button">Import JSON</button>
+    <input id="importFile" type="file" accept="application/json,.json" hidden>
+    <button id="resetBtn" class="btn btn-ghost" type="button">Reset sample data</button>
+  </div>
+</header>
+
+<main>
+  <p class="sample-banner" id="sampleBanner">Sample data — fictional leads and jobs for demonstration only. Add your own records, then use “Reset sample data” to clear the samples.</p>
+
+  <section class="dashboard" aria-label="Dashboard">
+    <div class="stat">
+      <span class="stat-label">Pipeline value</span>
+      <strong id="statPipeline">$0</strong>
+      <span class="stat-sub">Open leads, excl. GST</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Open leads</span>
+      <strong id="statOpenLeads">0</strong>
+      <span class="stat-sub" id="statOpenLeadsSub">New to Quoted</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Jobs this week</span>
+      <strong id="statJobsWeek">0</strong>
+      <span class="stat-sub">Scheduled in the next 7 days</span>
+    </div>
+    <div class="stat stat-alert">
+      <span class="stat-label">Overdue follow-ups</span>
+      <strong id="statOverdue">0</strong>
+      <span class="stat-sub">Leads past their follow-up date</span>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Leads and jobs">
+    <button class="tab active" id="tabLeadsBtn" role="tab" aria-selected="true" type="button">Leads <span class="count" id="leadCount">0</span></button>
+    <button class="tab" id="tabJobsBtn" role="tab" aria-selected="false" type="button">Jobs <span class="count" id="jobCount">0</span></button>
+  </nav>
+
+  <section id="leadsPanel" role="tabpanel" aria-labelledby="tabLeadsBtn">
+    <div class="toolbar">
+      <input id="leadSearch" type="search" placeholder="Search name or suburb…" aria-label="Search leads by name or suburb">
+      <select id="leadStatusFilter" aria-label="Filter leads by status">
+        <option value="">All statuses</option>
+        <option>New</option>
+        <option>Contacted</option>
+        <option>Site visit booked</option>
+        <option>Quoted</option>
+        <option>Won</option>
+        <option>Lost</option>
+      </select>
+      <select id="leadSort" aria-label="Sort leads">
+        <option value="followup">Sort: follow-up date</option>
+        <option value="value-desc">Sort: value, high to low</option>
+        <option value="name">Sort: name A–Z</option>
+        <option value="newest">Sort: newest first</option>
+      </select>
+      <button id="addLeadBtn" class="btn btn-primary" type="button">+ Add lead</button>
+    </div>
+    <div id="leadList" class="cards"></div>
+    <p class="empty" id="leadEmpty" hidden>No leads match that filter.</p>
+  </section>
+
+  <section id="jobsPanel" role="tabpanel" aria-labelledby="tabJobsBtn" hidden>
+    <div class="toolbar">
+      <select id="jobStatusFilter" aria-label="Filter jobs by status">
+        <option value="">All statuses</option>
+        <option>Booked</option>
+        <option>In progress</option>
+        <option>Complete</option>
+        <option>On hold</option>
+      </select>
+      <button id="addJobBtn" class="btn btn-primary" type="button">+ Add job</button>
+    </div>
+    <div id="jobList" class="cards"></div>
+    <p class="empty" id="jobEmpty" hidden>No jobs match that filter.</p>
+  </section>
+</main>
+
+<dialog id="leadDialog">
+  <form id="leadForm" method="dialog">
+    <h2 id="leadDialogTitle">Add lead</h2>
+    <input type="hidden" id="leadId">
+    <label>Name <input id="leadName" required maxlength="80"></label>
+    <div class="row">
+      <label>Phone <input id="leadPhone" type="tel" maxlength="30"></label>
+      <label>Email <input id="leadEmail" type="email" maxlength="80"></label>
+    </div>
+    <label>Address / suburb <input id="leadAddress" maxlength="120" placeholder="e.g. Maori Hill, Dunedin"></label>
+    <div class="row">
+      <label>Job type
+        <select id="leadType">
+          <option>Teretek re-level</option>
+          <option>Ground improvement</option>
+          <option>Re-support / lift</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Source
+        <select id="leadSource">
+          <option>Phone</option>
+          <option>Email</option>
+          <option>Website</option>
+          <option>Referral</option>
+          <option>Repeat</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label>Status
+        <select id="leadStatus">
+          <option>New</option>
+          <option>Contacted</option>
+          <option>Site visit booked</option>
+          <option>Quoted</option>
+          <option>Won</option>
+          <option>Lost</option>
+        </select>
+      </label>
+      <label>Quote value (NZ$, excl. GST) <input id="leadValue" type="number" min="0" step="1" inputmode="numeric"></label>
+    </div>
+    <label>Next follow-up date <input id="leadFollowup" type="date"></label>
+    <label>Notes <textarea id="leadNotes" rows="3" maxlength="500"></textarea></label>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="leadCancel">Cancel</button>
+      <button class="btn btn-primary" type="submit">Save lead</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="jobDialog">
+  <form id="jobForm" method="dialog">
+    <h2 id="jobDialogTitle">Add job</h2>
+    <input type="hidden" id="jobId">
+    <label>Job / client name <input id="jobName" required maxlength="80"></label>
+    <label>Address / suburb <input id="jobAddress" maxlength="120"></label>
+    <div class="row">
+      <label>Scheduled date <input id="jobDate" type="date"></label>
+      <label>Crew <input id="jobCrew" maxlength="80" placeholder="e.g. Crew A — Christchurch"></label>
+    </div>
+    <div class="row">
+      <label>Status
+        <select id="jobStatus">
+          <option>Booked</option>
+          <option>In progress</option>
+          <option>Complete</option>
+          <option>On hold</option>
+        </select>
+      </label>
+      <label>Job value (NZ$, excl. GST) <input id="jobValue" type="number" min="0" step="1" inputmode="numeric"></label>
+    </div>
+    <label>Notes <textarea id="jobNotes" rows="3" maxlength="500"></textarea></label>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="jobCancel">Cancel</button>
+      <button class="btn btn-primary" type="submit">Save job</button>
+    </div>
+  </form>
+</dialog>
+
+<footer>
+  <p>Stored only in this browser (localStorage). No data leaves the device. Export JSON to back it up, or to move it to another device.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
